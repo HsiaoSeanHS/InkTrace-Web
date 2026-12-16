@@ -1,330 +1,64 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="從 GitHub 字體資料集隨機載入 SVG，展示工整字體變形成潦草字體。">
+    <title>InkTrace 字體展示</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/16327/MorphSVGPlugin3.min.js"></script>
+    <script src="./config.js"></script>
+</head>
+<body>
+    <section class="original-showcase" aria-label="原始文字展示">
 
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
-    <meta name="referrer" content="no-referrer">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="InkTrace 個人書寫工具：手寫稿紙、SVG 上傳與同 Repo 備份還原。">
-    <title>InkTrace 個人版</title>
-    <link rel="icon" type="image/png" href="assets/inktrace-favicon.png">
-    <link rel="stylesheet" href="style.css">
-    <script defer src="core.js"></script>
-    <script defer src="papers/built-in.js"></script>
-    <script defer src="backup.js"></script>
-    <script defer src="store.js"></script>
-    <script defer src="github.js"></script>
-    <script defer src="token-vault.js"></script>
-    <script defer src="token-access.js"></script>
-    <script defer src="fonts/shoujin-coverage.js"></script>
-    <script defer src="pair-upload.js"></script>
-    <script defer src="app.js"></script>
-  </head>
+        <div class="expand" id="phraseHorizontal">
+            <p><span class="phrase-line" data-phrase="去南湖會經過">去南湖會經過</span></p>
+            <p><span class="phrase-line" data-phrase="三國一帶">三國一帶</span></p>
+        </div>
 
-  <body>
-    <header class="topbar">
-      <a id="home-link" class="brand" href="#home" aria-label="InkTrace 首頁"><span aria-hidden="true">字</span> InkTrace</a>
-      <div class="header-actions">
-        <button id="view-progress" class="button outline" hidden>查看進度</button>
-        <button id="lock-token" type="button" class="button outline" hidden>鎖定 Token</button>
-        <button id="theme" class="button outline">主題：系統</button>
-        <button id="settings" class="button outline" title="個人資料管理" aria-label="個人資料管理">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1Z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg><span>個人資料管理</span>
-          <i id="connection-dot" aria-label="Token 尚未解鎖">
-          </i>
-        </button>
-        <button id="site-info" type="button" class="button outline" title="網站資訊" aria-label="網站資訊"
-          aria-haspopup="dialog" aria-controls="site-info-dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v5m0-8h.01" />
-          </svg>
-        </button>
-      </div>
+        <div class="poem-middle">
+            <p>漢皇重色思傾國，御宇多年求不得。楊家有女初長成，養在深閨人未識。</p>
+            <p>天生麗質難自棄，一朝選在君王側。回眸一笑百媚生，六宮粉黛無顏色。</p>
+            <p>春寒賜浴華清池，溫泉水滑洗凝脂。侍兒扶起嬌無力，始是新承恩澤時。</p>
+            <p>雲鬢花顏金步搖，芙蓉帳暖度春宵。春宵苦短日高起，從此君王不早朝。</p>
+        </div>
+
+        <div class="expand verti" id="phraseVertical">
+            <p><span class="phrase-line" data-phrase="去南湖會經過">去南湖會經過</span></p>
+            <p><span class="phrase-line" data-phrase="三國一帶">三國一帶</span></p>
+        </div>
+        
+    </section>
+    <div class="font-selector">
+        <label for="fontSelect">字型選擇：</label>
+        <select id="fontSelect">
+            <option value="">載入字型中...</option>
+        </select>
+    </div>
+    <header class="page-header">
+        <div>
+            <p class="eyebrow"></p>
+            <h1>字體變形展示</h1>
+            <p class="subtitle">選擇稿紙種類，觀看字體變形</p>
+        </div>
     </header>
-    <main>
-      <section id="home" aria-labelledby="home-title">
-        <div class="page-heading">
-          <h1 id="home-title">我的稿紙</h1>
-          <div class="home-references">
-            <a class="button outline" href="https://www.kanjisensei.com/kanjiblog/the-ultimate-guide-to-japanese-typography.html"
-              target="_blank" rel="noopener noreferrer">Baseline ↗</a>
-            <a class="button outline" href="https://international.binus.ac.id/graphic-design/2021/09/23/understanding-typography/"
-              target="_blank" rel="noopener noreferrer">Typeface ↗</a>
-            <a class="button outline" href="https://buttaiwan.github.io/writemyfont/"
-              target="_blank" rel="noopener noreferrer">But Ko ↗</a>
-            <a class="button outline" href="https://github.com/Chenyu-otf/chenyuluoyan_thin"
-              target="_blank" rel="noopener noreferrer">ChenYu ↗</a>
-          </div>
-          <div class="paper-actions">
-            <button id="restore-built-in-papers" type="button" class="button outline" disabled>載入預設稿紙</button>
-            <button id="add-paper" class="button primary" disabled>＋ 新增稿紙</button>
-          </div>
-        </div>
-        <label class="search-label">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="6" />
-            <path d="m15 15 5 5" />
-          </svg>
-          <input id="search" placeholder="搜尋稿紙" aria-label="搜尋稿紙">
-        </label>
-        <p id="restore-papers-status" class="message" role="status"></p>
-        <div id="papers" class="papers">
-        </div>
-        <p id="empty" class="empty" hidden>尚無稿紙</p>
-      </section>
-      <section id="editor" hidden aria-labelledby="paper-title">
-        <section class="writing-card">
-          <div class="section-head">
-            <div class="paper-heading">
-              <h1 id="paper-title"></h1>
-              <span id="position"></span>
-            </div>
-            <div class="writing-options">
-              <label class="writing-switch">
-                <input id="show-guide" type="checkbox" role="switch" checked>
-                <span class="switch-track" aria-hidden="true"></span>
-                <span class="switch-label">提示</span>
-              </label>
-              <label class="writing-switch">
-                <input id="pen-input" type="checkbox" role="switch">
-                <span class="switch-track" aria-hidden="true"></span>
-                <span class="switch-label">僅用觸控筆書寫</span>
-              </label>
-            </div>
-          </div>
-          <div id="characters" class="characters" aria-label="選擇字元">
-          </div>
-          <div class="canvas-area">
-            <div class="canvas-size">
-              <label for="canvas-size">字格大小</label>
-              <input id="canvas-size" type="range" min="96" max="480" value="300">
-              <output id="canvas-size-value" for="canvas-size" aria-hidden="true">300 px</output>
-            </div>
-            <div class="board-grid">
-              <section class="board" data-board="regular" aria-labelledby="regular-title">
-                <div class="canvas-slot">
-                  <div class="board-info">
-                    <div class="board-heading">
-                      <h2 id="regular-title">硬筆書法</h2><span>思源黑體 Thin 100</span>
-                    </div>
-                    <div class="board-progress">
-                      <div class="board-progress-meta">
-                        <span class="board-status" role="status">尚未上傳</span>
-                        <span class="board-stroke-count">0 筆</span>
-                      </div>
-                      <progress value="0" max="1" aria-label="硬筆書法上傳進度"></progress>
-                    </div>
-                  </div>
-                  <div class="paper">
-                    <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
-                    </canvas>
-                    <span class="writing-baseline" aria-hidden="true"></span>
-                    <div class="writing-latin-guides" aria-hidden="true">
-                      <span class="writing-ascender"></span>
-                      <span class="writing-cap-height"></span>
-                      <span class="writing-x-height"></span>
-                      <span class="writing-descender"></span>
-                    </div>
-                    <canvas class="writing-canvas" width="1000" height="1000" aria-label="硬筆書法畫布">
-                    </canvas>
-                    <div class="board-lock" hidden>硬筆已上傳</div>
-                  </div>
-                </div>
-                <div class="board-actions">
-                  <button class="button outline" data-action="undo">復原</button>
-                  <button class="button outline" data-action="clear">清除</button>
-                  <button class="button outline" data-action="download" aria-label="下載硬筆書法 SVG">下載</button>
-                </div>
-              </section>
-              <section class="board" data-board="rough" data-locked aria-labelledby="rough-title">
-                <div class="canvas-slot">
-                  <div class="board-info">
-                    <div class="board-heading">
-                      <h2 id="rough-title">毛筆書法</h2><span>方正瘦金書 GBK</span>
-                    </div>
-                    <div class="board-progress">
-                      <div class="board-progress-meta">
-                        <span class="board-status" role="status">尚未上傳</span>
-                        <span class="board-stroke-count">0 筆</span>
-                      </div>
-                      <progress value="0" max="1" aria-label="毛筆書法上傳進度"></progress>
-                    </div>
-                  </div>
-                  <div class="paper">
-                    <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
-                    </canvas>
-                    <span class="writing-baseline" aria-hidden="true"></span>
-                    <div class="writing-latin-guides" aria-hidden="true">
-                      <span class="writing-ascender"></span>
-                      <span class="writing-cap-height"></span>
-                      <span class="writing-x-height"></span>
-                      <span class="writing-descender"></span>
-                    </div>
-                    <canvas class="writing-canvas" width="3000" height="3000" aria-label="毛筆書法畫布，中央字格上下左右各延伸一格" aria-disabled="true">
-                    </canvas>
-                    <div class="board-lock">請先寫硬筆書法</div>
-                  </div>
-                </div>
-                <div class="board-actions">
-                  <button class="button outline" data-action="undo">復原</button>
-                  <button class="button outline" data-action="clear">清除</button>
-                  <button class="button outline" data-action="download" aria-label="下載毛筆書法 SVG">下載</button>
-                </div>
-              </section>
-            </div>
-          </div>
-          <div class="editor-controls">
-            <div class="brush-tools">
-              <label>粗細 <input id="width" type="range" min="1" max="24" value="12" disabled><output
-                  id="width-value">12</output>
-              </label>
-              <label>筆壓 <input id="pressure" type="range" min="0" max="100" value="0"><output
-                  id="pressure-value">0</output>
-              </label>
-            </div>
-            <div class="pair-actions">
-              <a id="github-repo" class="button outline" target="_blank" rel="noopener noreferrer"
-                aria-label="開啟 GitHub 儲存倉庫" hidden>GitHub ↗</a>
-              <button id="prev" class="button outline" aria-label="上一字">←</button>
-              <button id="upload-pair" type="button" class="button primary">上傳並下一字</button>
-              <button id="next" class="button outline">下一字 →</button>
-            </div>
-          </div>
-        </section>
-      </section>
-      <p id="message" class="message" role="status" aria-live="polite">
-      </p>
-    </main>
-    <dialog id="site-info-dialog" aria-labelledby="site-info-title">
-      <div class="dialog-heading">
-        <h2 id="site-info-title">InkTrace 個人版</h2>
-        <button type="button" class="close" data-close="site-info-dialog" aria-label="關閉">×</button>
-      </div>
-      <p>個人書寫與字形資料管理工具。</p>
-      <p>稿紙與草稿保存在目前瀏覽器；SVG 與手動備份統一存放在 HsiaoSeanHS/InkTrace-Web。</p>
-      <p>換裝置前，請先到「個人資料管理」備份，再於新裝置還原。</p>
-    </dialog>
-    <dialog id="paper-dialog">
-      <form id="paper-form">
-        <div class="dialog-heading">
-          <h2 id="paper-dialog-title">新增稿紙</h2>
-          <button type="button" class="close" data-close="paper-dialog" aria-label="關閉">×</button>
-        </div>
-        <label>名稱<input id="new-title" maxlength="80" required placeholder="例如：千字文">
-        </label>
-        <label id="text-label">書寫內容<textarea id="new-text" rows="6" required placeholder="天地玄黃宇宙洪荒">
-          </textarea>
-        </label>
-        <div id="import-row" class="import-row">
-          <label class="button secondary file-label">匯入
-            TXT<input id="text-file" type="file" accept=".txt,text/plain" hidden>
-          </label>
-          <button id="paste-json" type="button" class="text-button">貼上稿紙 JSON</button>
-        </div>
-        <p id="paper-form-error" class="form-message" role="status">
-        </p>
-        <div class="dialog-actions">
-          <button type="button" class="button outline" data-close="paper-dialog">取消</button>
-          <button type="submit" class="button primary">儲存</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="settings-dialog">
-      <form id="settings-form">
-        <div class="dialog-heading">
-          <h2>個人資料管理</h2>
-          <button type="button" class="close" data-close="settings-dialog"
-            aria-label="關閉">×</button>
-        </div>
-        <p class="hint">個人專用 · 程式、SVG 與備份統一存放於
-          <a href="https://github.com/HsiaoSeanHS/InkTrace-Web" target="_blank" rel="noopener noreferrer">HsiaoSeanHS/InkTrace-Web ↗</a>（main）。</p>
-        <p class="hint">Token 以密碼加密保存在此瀏覽器。每次開啟網頁解鎖一次，即可連續上傳、備份與還原；重新整理或閒置 15 分鐘後需重新解鎖。</p>
-        <p id="token-storage-status" class="hint" aria-live="polite"></p>
-        <details>
-          <summary>設定方式</summary>
-          <p>建立 fine-grained token，僅選擇 InkTrace-Web 倉庫並授予 Contents「Read and
-            write」，並設定到期日。首次設定 Token 與解鎖密碼，之後只需輸入解鎖密碼。同名稿紙、同字上傳會更新原檔。</p>
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank"
-            rel="noopener noreferrer">建立 Token ↗</a>
-        </details>
-        <fieldset class="backup-controls">
-          <legend>備份與還原</legend>
-          <p class="hint">換裝置前，先在原裝置按「備份到 Repo」，再於新裝置還原。上傳 SVG 不會自動建立完整備份。備份包含全部稿紙、草稿筆跡與上傳進度，不包含 Token；位置為 backups/latest.json，歷史版本保留於 Git。</p>
-          <div class="backup-actions">
-            <button id="backup-repo" type="button" class="button outline">備份到 Repo</button>
-            <button id="restore-repo" type="button" class="button outline">從 Repo 還原</button>
-            <button id="download-backup" type="button" class="button outline">下載備份</button>
-            <button id="restore-file" type="button" class="button outline">從檔案還原</button>
-            <button id="undo-restore" type="button" class="button clear">復原上次還原</button>
-          </div>
-          <input id="backup-file" type="file" accept=".json,application/json" hidden>
-          <p class="hint">還原會取代本機全部資料。可復原最近一次還原，重新整理後仍可使用。已釋放的筆跡只保留進度，原 SVG 仍在 Repo。公開 Repo 中的備份也會公開。</p>
-        </fieldset>
-        <p id="settings-status" class="form-message" role="status">
-        </p>
-        <div class="dialog-actions">
-          <button id="unlock-token" type="button" class="button outline">設定／解鎖 Token</button>
-          <button id="replace-token" type="button" class="button outline">更換 Token／密碼</button>
-          <button id="clear-settings" type="button" class="button clear">清除加密 Token</button>
-          <button id="check" type="button" class="button outline">測試連線</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="token-dialog" aria-labelledby="token-heading">
-      <form id="token-form">
-        <div class="dialog-heading">
-          <h2 id="token-heading">授權這次 GitHub 操作</h2>
-          <button type="button" class="close" data-close="token-dialog" aria-label="取消">×</button>
-        </div>
-        <p class="hint">僅用於 HsiaoSeanHS/InkTrace-Web。解鎖後可連續上傳；Token 只在每次操作期間短暫解密。</p>
-        <div id="token-setup-fields">
-          <label>Personal Access Token<input id="token" type="password" autocomplete="off"
-            autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="512" placeholder="github_pat_…"></label>
-        </div>
-        <label>解鎖密碼<input id="token-password" type="password" autocomplete="current-password"
-          autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="1024" required></label>
-        <label id="token-confirm-field">確認解鎖密碼<input id="token-password-confirm" type="password" autocomplete="new-password"
-          autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="1024"></label>
-        <p class="hint">首次設定至少 12 個字元。忘記密碼只能清除後重設 Token。密碼與金鑰不會存入瀏覽器儲存空間，也不會傳給 GitHub。</p>
-        <p id="token-error" class="form-message error" role="status"></p>
-        <div class="dialog-actions">
-          <button type="button" class="button outline" data-close="token-dialog">取消</button>
-          <button id="token-submit" type="submit" class="button primary">解鎖並繼續</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="progress-dialog">
-      <div class="dialog-heading">
-        <h2>書寫進度</h2>
-        <button type="button" class="close" data-close="progress-dialog" aria-label="關閉">×</button>
-      </div>
-      <p class="hint">藍框：目前字元 · 黃色：已上傳一種 · 綠色：兩種都已上傳 · 圓點：有草稿</p>
-      <button id="release-uploaded-ink" type="button" class="button outline">釋放本機筆跡</button>
-      <p id="release-ink-status" class="form-message" role="status"></p>
-      <div id="progress-grid" class="progress-grid">
-      </div>
-    </dialog>
-    <dialog id="json-dialog">
-      <form id="json-form">
-        <div class="dialog-heading">
-          <h2>貼上稿紙 JSON</h2>
-          <button type="button" class="close" data-close="json-dialog" aria-label="關閉">×</button>
-        </div>
-        <textarea id="json-input" rows="7" aria-label="稿紙 JSON"
-          placeholder='{"title":"測試稿紙","text":"天地玄黃宇宙洪荒"}'>
-        </textarea>
-        <p id="json-error" class="form-message" role="status">
-        </p>
-        <div class="dialog-actions">
-          <button type="submit" class="button primary">套用</button>
-        </div>
-      </form>
-    </dialog>
-  </body>
 
+    <section class="selection-panel" aria-label="字體種類選擇">
+        <label for="categorySelect">選擇字體種類</label>
+        <select id="categorySelect" disabled>
+            <option value="">正在搜尋資料夾…</option>
+        </select>
+        <span id="selectionCount" class="selection-count">每種類顯示 100 個字｜每行 8 個</span>
+    </section>
+
+    <section class="status-panel" aria-live="polite">
+        <p id="statusText">載入字體資料集…</p>
+        <p id="statusDetail" class="status-detail"></p>
+    </section>
+
+    <main id="gallery" class="svg-gallery" aria-label="隨機字體展示"></main>
+    <script src="./js/script.js"></script>
+</body>
 </html>
